@@ -5,9 +5,11 @@ import { isCorrect } from "@/lib/puzzles";
 export default function PuzzleCard({
   puzzle,
   onSolved,
+  onBack,
 }: {
   puzzle: Puzzle;
   onSolved: () => void;
+  onBack?: () => void;
 }) {
   const [value, setValue] = useState("");
   const [shake, setShake] = useState(false);
@@ -37,6 +39,14 @@ export default function PuzzleCard({
         shake ? "animate-shake" : ""
       }`}
     >
+      {onBack && (
+        <button
+          onClick={onBack}
+          className="absolute -top-3 -left-3 z-20 rounded-full border border-rose-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-500 shadow-sm transition hover:bg-rose-50 active:scale-95"
+        >
+          ← Orqaga
+        </button>
+      )}
       {showSticker && (
         <div className="pointer-events-none absolute -top-14 left-1/2 z-20 -translate-x-1/2 animate-pop">
           <img

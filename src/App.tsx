@@ -47,6 +47,10 @@ export default function App() {
     }
   }
 
+  function goBack() {
+    setStepIndex((i) => Math.max(0, i - 1));
+  }
+
   function handleSolved() {
     const special = puzzles[stepIndex].specialReveal;
     if (special) {
@@ -108,7 +112,12 @@ export default function App() {
         )}
 
         {stage === "puzzle" && (
-          <PuzzleCard puzzle={puzzles[stepIndex]} onSolved={handleSolved} />
+          <PuzzleCard
+            key={puzzles[stepIndex].id}
+            puzzle={puzzles[stepIndex]}
+            onSolved={handleSolved}
+            onBack={stepIndex > 0 ? goBack : undefined}
+          />
         )}
 
         {stage === "final" && <FinalReveal onReplay={reset} />}
