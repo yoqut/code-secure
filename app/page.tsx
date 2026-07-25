@@ -18,6 +18,9 @@ export default function Home() {
 
   // Sahifa qayta ochilganda (masalan javob qidirib chiqib ketib qaytganda)
   // avvalgi joyidan davom etishi uchun saqlangan progressni tiklaymiz.
+  // localStorage faqat clientda mavjud, shuning uchun bu holatni SSR bilan
+  // hydration mos kelishi uchun faqat mountdan keyin, effekt ichida o'qiymiz.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const saved = loadProgress();
     if (saved) {
@@ -26,6 +29,7 @@ export default function Home() {
     }
     setRestored(true);
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     if (!restored) return;
