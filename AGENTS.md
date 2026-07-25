@@ -1,5 +1,3 @@
-<!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
+# Stack
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-<!-- END:nextjs-agent-rules -->
+This project was migrated from Next.js to Vite + React + TypeScript. There is no server-side rendering, app router, or `next/*` API — it's a plain client-rendered SPA built with Vite. Entry point is [index.html](index.html) → [src/main.tsx](src/main.tsx) → [src/App.tsx](src/App.tsx).

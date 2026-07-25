@@ -3,6 +3,8 @@
 :root {
   --background: #fff5f7;
   --foreground: #3a2a2f;
+  --font-playfair: "Playfair Display", serif;
+  --font-quicksand: "Quicksand", sans-serif;
 }
 
 @theme inline {

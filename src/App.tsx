@@ -1,14 +1,13 @@
-"use client";
-
 import { useEffect, useState } from "react";
 import FloatingHearts from "@/components/FloatingHearts";
 import ProgressLocks from "@/components/ProgressLocks";
 import PuzzleCard from "@/components/PuzzleCard";
 import FinalReveal from "@/components/FinalReveal";
 import { puzzles, GIRL_NAME } from "@/lib/puzzles";
-import { Stage, clearProgress, loadProgress, saveProgress } from "@/lib/storage";
+import type { Stage } from "@/lib/storage";
+import { clearProgress, loadProgress, saveProgress } from "@/lib/storage";
 
-export default function Home() {
+export default function App() {
   const [stage, setStage] = useState<Stage>("intro");
   const [stepIndex, setStepIndex] = useState(0);
   const [restored, setRestored] = useState(false);
@@ -18,8 +17,6 @@ export default function Home() {
 
   // Sahifa qayta ochilganda (masalan javob qidirib chiqib ketib qaytganda)
   // avvalgi joyidan davom etishi uchun saqlangan progressni tiklaymiz.
-  // localStorage faqat clientda mavjud, shuning uchun bu holatni SSR bilan
-  // hydration mos kelishi uchun faqat mountdan keyin, effekt ichida o'qiymiz.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const saved = loadProgress();

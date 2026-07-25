@@ -1,8 +1,6 @@
-"use client";
-
 import { useState } from "react";
-import Image from "next/image";
-import { Puzzle, isCorrect } from "@/lib/puzzles";
+import type { Puzzle } from "@/lib/puzzles";
+import { isCorrect } from "@/lib/puzzles";
 
 export default function PuzzleCard({
   puzzle,
@@ -41,7 +39,7 @@ export default function PuzzleCard({
     >
       {showSticker && (
         <div className="pointer-events-none absolute -top-14 left-1/2 z-20 -translate-x-1/2 animate-pop">
-          <Image
+          <img
             src="/sticker.webp"
             alt="noto'g'ri javob"
             width={88}

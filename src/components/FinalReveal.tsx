@@ -1,6 +1,3 @@
-"use client";
-
-import Image from "next/image";
 import { BOY_NAME, GIRL_NAME, timeline } from "@/lib/puzzles";
 
 export default function FinalReveal({ onReplay }: { onReplay: () => void }) {
@@ -10,7 +7,7 @@ export default function FinalReveal({ onReplay }: { onReplay: () => void }) {
         className="pointer-events-none absolute left-1/2 top-0 z-0 -translate-x-1/2 opacity-[0.14]"
         aria-hidden="true"
       >
-        <Image src="/love.webp" alt="" width={480} height={480} priority />
+        <img src="/love.webp" alt="" width={480} height={480} />
       </div>
 
       <div className="relative z-10">
