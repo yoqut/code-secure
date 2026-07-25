@@ -1,184 +1,117 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-
-// 15 bosqich — har biri o'z navbatida "kod ochilayotgandek" chiqadi
-const stages = [
-  "Bu — oddiy xabar emas... u sekin-asta ochiladi.",
-  "Salom! 👋",
-  "Bu xabar bir qizga atalgan — uning ismi Sevinch.",
-  "Uni yozayotgan yigit — Muhammadali, kasbi dasturchi.",
-  "Ikkalamiz ham bir joydanmiz — Narpay.",
-  "Sevinch 2004-yil 1-yanvarda, Muhammadali esa 2000-yil 25-avgustda tug‘ilgan.",
-  "5-iyun kuni Telegramda birinchi marta yozishgan edik.",
-  "14-iyun kuni birinchi bor yuzma-yuz uchrashdik.",
-  "O‘sha kuni birga pitsa yeganimiz esimda, sen ham eslaysanmi?",
-  "5-iyul kuni yana uchrashdik.",
-  "Shu kunlardan beri sen haqingda ko‘p o‘ylayman.",
-  "Muhammadali sifatida senga bir gapni tan olmoqchiman...",
-  "Sening kulging kunimni yorug‘ qiladi.",
-  "Va endi, eng muhim so‘zni aytish payti keldi...",
-  "SENI SEVAMAN",
-];
-
-const SCRAMBLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01";
-const PAUSE_BETWEEN_MS = 1300;
-
-function scrambledPreview(target: string, revealCount: number) {
-  let out = "";
-  for (let i = 0; i < target.length; i++) {
-    const c = target[i];
-    if (c === " " || i < revealCount) {
-      out += c;
-    } else {
-      out += SCRAMBLE[Math.floor(Math.random() * SCRAMBLE.length)];
-    }
-  }
-  return out;
-}
+import { useEffect, useState } from "react";
+import FloatingHearts from "@/components/FloatingHearts";
+import ProgressLocks from "@/components/ProgressLocks";
+import PuzzleCard from "@/components/PuzzleCard";
+import FinalReveal from "@/components/FinalReveal";
+import { puzzles, GIRL_NAME } from "@/lib/puzzles";
+import { Stage, clearProgress, loadProgress, saveProgress } from "@/lib/storage";
 
 export default function Home() {
-  const [started, setStarted] = useState(false);
-  const [completedLines, setCompletedLines] = useState<string[]>([]);
-  const [stageIndex, setStageIndex] = useState(-1);
-  const [displayText, setDisplayText] = useState("");
-  const [finished, setFinished] = useState(false);
-
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    if (stageIndex < 0 || stageIndex >= stages.length) return;
-
-    const target = stages[stageIndex];
-    const totalFrames = Math.min(Math.max(target.length * 2, 24), 46);
-    let frame = 0;
-
-    const id = setInterval(() => {
-      frame++;
-      const revealCount = Math.floor((frame / totalFrames) * target.length);
-      setDisplayText(scrambledPreview(target, revealCount));
-
-      if (frame >= totalFrames) {
-        clearInterval(id);
-        setDisplayText(target);
-        setCompletedLines((prev) => [...prev, target]);
-
-        if (stageIndex < stages.length - 1) {
-          timeoutRef.current = setTimeout(() => {
-            setDisplayText("");
-            setStageIndex((i) => i + 1);
-          }, PAUSE_BETWEEN_MS);
-        } else {
-          setFinished(true);
-        }
-      }
-    }, 35);
-
-    return () => {
-      clearInterval(id);
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, [stageIndex]);
-
-  useEffect(() => {
-    scrollRef.current?.scrollTo({
-      top: scrollRef.current.scrollHeight,
-      behavior: "smooth",
-    });
-  }, [completedLines, displayText]);
-
-  function handleStart() {
-    setStarted(true);
-    setCompletedLines([]);
-    setFinished(false);
-    setStageIndex(0);
-  }
-
-  const visibleCompleted = finished ? completedLines.slice(0, -1) : completedLines;
-  const progress = Math.round(
-    ((finished ? stages.length : completedLines.length) / stages.length) * 100
+  const [stage, setStage] = useState<Stage>("intro");
+  const [stepIndex, setStepIndex] = useState(0);
+  const [restored, setRestored] = useState(false);
+  const [celebration, setCelebration] = useState<{ emoji: string; text: string } | null>(
+    null
   );
 
-  return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
-      {started &&
-        [10, 25, 45, 65, 80, 92].map((left, i) => (
-          <span
-            key={i}
-            className="floating-heart"
-            style={{
-              left: `${left}%`,
-              animationDuration: `${6 + (i % 3)}s`,
-              animationDelay: `${i * 0.9}s`,
-            }}
-          >
-            💗
-          </span>
-        ))}
+  // Sahifa qayta ochilganda (masalan javob qidirib chiqib ketib qaytganda)
+  // avvalgi joyidan davom etishi uchun saqlangan progressni tiklaymiz.
+  useEffect(() => {
+    const saved = loadProgress();
+    if (saved) {
+      setStage(saved.stage);
+      setStepIndex(Math.min(saved.stepIndex, puzzles.length - 1));
+    }
+    setRestored(true);
+  }, []);
 
-      <main className="relative z-10 w-full max-w-md rounded-3xl bg-white/70 p-6 shadow-xl backdrop-blur-sm sm:p-8">
-        {!started && (
-          <div className="flex flex-col items-center gap-6 text-center">
-            <p className="text-5xl">💌</p>
-            <p className="text-lg leading-relaxed text-rose-900">
-              Senga sekin-asta ochiladigan bir xabar bor...
+  useEffect(() => {
+    if (!restored) return;
+    saveProgress({ stage, stepIndex });
+  }, [restored, stage, stepIndex]);
+
+  function reset() {
+    setStage("intro");
+    setStepIndex(0);
+    clearProgress();
+  }
+
+  function advance() {
+    if (stepIndex + 1 >= puzzles.length) {
+      setStage("final");
+    } else {
+      setStepIndex((i) => i + 1);
+    }
+  }
+
+  function handleSolved() {
+    const special = puzzles[stepIndex].specialReveal;
+    if (special) {
+      setCelebration(special);
+      setTimeout(() => {
+        setCelebration(null);
+        advance();
+      }, 2200);
+    } else {
+      advance();
+    }
+  }
+
+  return (
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-rose-50 via-pink-50 to-orange-50 px-4 py-16">
+      <FloatingHearts dense={stage === "final"} />
+
+      {celebration && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-rose-500/90 backdrop-blur-sm">
+          <div className="animate-pop text-7xl">{celebration.emoji}</div>
+          <p className="animate-fade-in font-serif text-4xl font-bold text-white">
+            {celebration.text}
+          </p>
+        </div>
+      )}
+
+      <div className="relative z-10 flex w-full flex-col items-center gap-8">
+        {stage !== "intro" && (
+          <ProgressLocks
+            total={puzzles.length}
+            completed={stage === "final" ? puzzles.length : stepIndex}
+          />
+        )}
+
+        {stage === "puzzle" && (
+          <p className="-mt-4 text-center text-xs text-rose-400/70">
+            Javobni qidirib chiqib ketsang ham xavotir olma — qaytganingda xuddi shu
+            tilsimdan davom etasan 💾
+          </p>
+        )}
+
+        {stage === "intro" && (
+          <div className="w-full max-w-md animate-fade-in rounded-3xl border border-rose-200/60 bg-white/70 p-8 text-center shadow-xl backdrop-blur-md">
+            <div className="mb-4 text-5xl">💌</div>
+            <h1 className="mb-3 font-serif text-3xl font-bold text-rose-600">
+              {GIRL_NAME} uchun sirli xabar
+            </h1>
+            <p className="mb-8 text-neutral-600">
+              Senga maxsus tilsimlangan xabar tayyorladim. Har bir tilsimni yechib bor —
+              oxirida seni kutib turgan narsani ko&apos;rasan...
             </p>
             <button
-              onClick={handleStart}
-              className="rounded-full bg-rose-500 px-10 py-3 text-lg font-semibold text-white shadow-md transition active:scale-95 hover:bg-rose-600"
+              onClick={() => setStage("puzzle")}
+              className="rounded-full bg-rose-500 px-8 py-3 font-medium text-white shadow-md transition hover:bg-rose-600 active:scale-95"
             >
-              Ochish
+              Boshlash 🔐
             </button>
           </div>
         )}
 
-        {started && (
-          <div className="flex flex-col gap-4">
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-rose-100">
-              <div
-                className="h-full rounded-full bg-rose-400 transition-all duration-500"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-
-            <div
-              ref={scrollRef}
-              className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto pr-1"
-            >
-              {visibleCompleted.map((line, i) => (
-                <p
-                  key={i}
-                  className="text-base leading-relaxed text-rose-900/70"
-                >
-                  {line}
-                </p>
-              ))}
-
-              {!finished && (
-                <p className="font-mono text-lg leading-relaxed text-rose-800">
-                  {displayText}
-                  <span className="animate-pulse">▌</span>
-                </p>
-              )}
-            </div>
-
-            {finished && (
-              <div className="flex flex-col items-center gap-5 py-4 text-center">
-                <p className="heartbeat text-4xl font-bold tracking-wide text-rose-600 sm:text-5xl">
-                  {displayText} ❤️
-                </p>
-                <button
-                  onClick={handleStart}
-                  className="rounded-full border border-rose-300 px-6 py-2 text-sm font-medium text-rose-600 transition active:scale-95 hover:bg-rose-50"
-                >
-                  Qayta ko‘rish
-                </button>
-              </div>
-            )}
-          </div>
+        {stage === "puzzle" && (
+          <PuzzleCard puzzle={puzzles[stepIndex]} onSolved={handleSolved} />
         )}
-      </main>
-    </div>
+
+        {stage === "final" && <FinalReveal onReplay={reset} />}
+      </div>
+    </main>
   );
 }
