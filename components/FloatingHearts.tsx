@@ -14,7 +14,16 @@ const HEARTS = [
 ];
 
 export default function FloatingHearts({ dense = false }: { dense?: boolean }) {
-  const hearts = dense ? [...HEARTS, ...HEARTS.map((h) => ({ ...h, left: h.left }))] : HEARTS;
+  const hearts = dense
+    ? [
+        ...HEARTS,
+        ...HEARTS.map((h) => ({
+          ...h,
+          left: `${(parseFloat(h.left) + 4) % 100}%`,
+          delay: h.delay + 1.5,
+        })),
+      ]
+    : HEARTS;
 
   return (
     <div className="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
